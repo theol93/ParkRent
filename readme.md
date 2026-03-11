@@ -4,6 +4,11 @@
 
 ---
 
+Layout reference - https://www.figma.com/design/4MI8XzbVx6ccWCrXyft52p/Parking-App--Community-?node-id=1-195&t=WaOCIXV6Nc4gcS8C-0
+
+<img width="1376" height="768" alt="ParkRent demo" src="https://github.com/user-attachments/assets/143a675b-d62f-4bf6-a01d-e59df047ef56" />
+
+
 ## 📐 Core FSD Layers (bottom → top dependency direction)
 
 ```
