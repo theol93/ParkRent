@@ -1,12 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
-
+import { baseApi } from '../../shared/api/baseApi';
 import { rootReducer } from './rootReducer';
 
 export const store = configureStore({
   reducer: rootReducer,
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(baseApi.middleware),
 });
 
 export type AppStore = typeof store;
 export type AppDispatch = AppStore['dispatch'];
-

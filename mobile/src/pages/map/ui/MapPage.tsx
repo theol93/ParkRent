@@ -6,6 +6,7 @@ import { Screen } from '../../../shared/ui/components/Screen/Screen';
 import { theme } from '../../../shared/ui/theme';
 import { AppHeader } from '../../../widgets/header/ui/AppHeader';
 import { Text } from '../../../shared/ui/components/Typography/Text';
+import { useParkingSpots } from '../../../entities/parking';
 
 function MapPin({ color }: { color: string }) {
   return (
@@ -26,6 +27,9 @@ function MapPin({ color }: { color: string }) {
 }
 
 export function MapPage() {
+  const { data: spots } = useParkingSpots();
+  const featured = spots?.[0];
+
   return (
     <Screen>
       <AppHeader title="Map" />
@@ -64,48 +68,28 @@ export function MapPage() {
             backgroundColor: '#EEF2FF',
           }}
         >
-          {/* Mock map surface */}
+          {/* Mock map grid */}
           <View style={{ position: 'absolute', inset: 0, opacity: 0.25 }}>
             {Array.from({ length: 10 }).map((_, i) => (
               <View
                 key={`h-${i}`}
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  top: i * 48,
-                  height: 1,
-                  backgroundColor: '#94A3B8',
-                }}
+                style={{ position: 'absolute', left: 0, right: 0, top: i * 48, height: 1, backgroundColor: '#94A3B8' }}
               />
             ))}
             {Array.from({ length: 8 }).map((_, i) => (
               <View
                 key={`v-${i}`}
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  bottom: 0,
-                  left: i * 52,
-                  width: 1,
-                  backgroundColor: '#94A3B8',
-                }}
+                style={{ position: 'absolute', top: 0, bottom: 0, left: i * 52, width: 1, backgroundColor: '#94A3B8' }}
               />
             ))}
           </View>
 
-          <View style={{ position: 'absolute', left: '22%', top: '28%' }}>
-            <MapPin color={theme.colors.primary} />
-          </View>
-          <View style={{ position: 'absolute', left: '60%', top: '40%' }}>
-            <MapPin color="#38BDF8" />
-          </View>
-          <View style={{ position: 'absolute', left: '40%', top: '62%' }}>
-            <MapPin color="#34D399" />
-          </View>
-          <View style={{ position: 'absolute', left: '72%', top: '68%' }}>
-            <MapPin color="#A78BFA" />
-          </View>
+          {/* Data-driven pins */}
+          {spots?.map((spot) => (
+            <View key={spot.id} style={{ position: 'absolute', left: spot.left as any, top: spot.top as any }}>
+              <MapPin color={spot.color} />
+            </View>
+          ))}
 
           <Pressable
             hitSlop={10}
@@ -126,50 +110,51 @@ export function MapPage() {
             <Ionicons name="locate" size={20} color={theme.colors.textPrimary} />
           </Pressable>
 
-          <View
-            style={{
-              position: 'absolute',
-              left: theme.spacing.md,
-              right: theme.spacing.md,
-              bottom: theme.spacing.md,
-              transform: [{ translateY: 76 }],
-            }}
-          >
+          {featured && (
             <View
               style={{
-                backgroundColor: '#fff',
-                borderWidth: 1,
-                borderColor: theme.colors.border,
-                borderRadius: theme.borderRadius.lg,
-                padding: theme.spacing.md,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                position: 'absolute',
+                left: theme.spacing.md,
+                right: theme.spacing.md,
+                bottom: theme.spacing.md,
+                transform: [{ translateY: 76 }],
               }}
             >
-              <View style={{ gap: 2 }}>
-                <Text style={{ fontWeight: '800' }}>City Tower</Text>
-                <Text variant="caption" color="textSecondary">
-                  Home • 1 Car Spot
-                </Text>
-              </View>
               <View
                 style={{
-                  backgroundColor: theme.colors.primarySoft,
-                  paddingHorizontal: theme.spacing.md,
-                  paddingVertical: theme.spacing.xs,
-                  borderRadius: theme.borderRadius.pill,
+                  backgroundColor: '#fff',
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  borderRadius: theme.borderRadius.lg,
+                  padding: theme.spacing.md,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
                 }}
               >
-                <Text color="primary" variant="caption" style={{ fontWeight: '800' }}>
-                  60 AED
-                </Text>
+                <View style={{ gap: 2 }}>
+                  <Text style={{ fontWeight: '800' }}>{featured.name}</Text>
+                  <Text variant="caption" color="textSecondary">
+                    {featured.label} • {featured.spots} Car Spot{featured.spots > 1 ? 's' : ''}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    backgroundColor: theme.colors.primarySoft,
+                    paddingHorizontal: theme.spacing.md,
+                    paddingVertical: theme.spacing.xs,
+                    borderRadius: theme.borderRadius.pill,
+                  }}
+                >
+                  <Text color="primary" variant="caption" style={{ fontWeight: '800' }}>
+                    {featured.priceAed} AED
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
+          )}
         </View>
       </View>
     </Screen>
   );
 }
-
